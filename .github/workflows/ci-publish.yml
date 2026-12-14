@@ -33,8 +33,8 @@ jobs:
           node-version: 18.20.8
       - name: Smoke test installed entrypoints on Node.js 18
         run: |
-          node --input-type=module -e "import { DeCAClient } from '@doscientos-es/deca'; await DeCAClient.forMock().listDocuments()"
-          node -e "require('@doscientos-es/deca').DeCAClient.forMock().listDocuments()"
+          node --input-type=module -e "import { DeCAClient } from '@doscientos/deca'; await DeCAClient.forMock().listDocuments()"
+          node -e "require('@doscientos/deca').DeCAClient.forMock().listDocuments()"
 
   version:
     if: vars.NPM_RELEASE == 'enabled' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
