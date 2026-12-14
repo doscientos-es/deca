@@ -1,0 +1,60 @@
+{
+  "name": "@doscientos-es/deca",
+  "version": "0.1.0",
+  "description": "SDK TypeScript multi-tenant para el documento de control del transporte por carretera.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/doscientos-es/deca.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org"
+  },
+  "scripts": {
+    "build": "tsup",
+    "lint": "oxlint --deny-warnings src tests tsup.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "quality": "npm run lint && npm run typecheck && npm test && npm run build",
+    "release:check": "npm run quality && npm pack --dry-run"
+  },
+  "dependencies": {
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@doscientos/changelog": "^0.1.4",
+    "@doscientos/configs": "^0.1.9",
+    "@types/node": "^22.18.0",
+    "oxlint": "^1.81.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "tsup": "^8.5.1",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.release-tools/
+*.tgz
+.env*
+*.p12
+*.pfx
