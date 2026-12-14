@@ -33,7 +33,7 @@
   },
   "sideEffects": false,
   "publishConfig": {
-    "access": "restricted",
+    "access": "public",
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {
@@ -45,7 +45,7 @@
     "release:check": "npm run quality && npm pack --dry-run"
   },
   "dependencies": {
-    "zod": "^3.23.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@doscientos/changelog": "^0.1.4",

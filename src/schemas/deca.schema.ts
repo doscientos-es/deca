@@ -114,7 +114,7 @@ export const decaDocumentSchema = transportSchema.extend({
 
 export const paginatedDeCAListSchema = z
   .object({
-    // Reject oversized collections before Zod 3 visits individual elements.
+    // Reject oversized collections before the schema visits individual elements.
     items: z
       .custom<unknown[]>(
         (value) => Array.isArray(value) && value.length <= maxPageSize,

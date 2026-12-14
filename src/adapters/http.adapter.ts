@@ -286,7 +286,7 @@ export class HttpDeCAAdapter implements DeCAAdapter {
 
   #json<T>(
     path: string,
-    schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+    schema: z.ZodType<T, unknown>,
     decode: (data: unknown) => unknown,
     post?: Post,
   ) {
