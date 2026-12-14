@@ -169,9 +169,20 @@ export interface HttpAuth {
   onUnauthorized?(sent: Headers): void
 }
 
+const reservedHeaders = new Set([
+  'accept',
+  'content-type',
+  'content-length',
+  'idempotency-key',
+  'host',
+  'cookie',
+  'connection',
+  'transfer-encoding',
+])
+
 export function headerAuth(name: string, value: string, provider: string): HttpAuth {
   try {
-    if (!value.trim() || /[\r\n\0]/.test(value) || !/^(?:authorization|x-[\w-]+)$/i.test(name))
+    if (!value.trim() || /[\r\n\0]/.test(value) || reservedHeaders.has(name.toLowerCase()))
       throw new Error()
     const header = new Headers({ [name]: value })
     return { headers: async () => new Headers(header) }
@@ -219,12 +230,20 @@ export class HttpDeCAAdapter implements DeCAAdapter {
   }
 
   async rectifyDocument(id: string, { idempotencyKey, ...data }: RectifyDeCAInput) {
-    return this.#json(
-      this.#contract.rectifyPath(this.#encodedId(id)),
+    const previousId = documentIdSchema.parse(id)
+    const document = await this.#json(
+      this.#contract.rectifyPath(encodeURIComponent(previousId)),
       decaDocumentSchema,
       this.#contract.decodeDocument,
       { idempotencyKey, body: this.#contract.encodeRectification(data) },
     )
+    if (document.documentId === previousId || document.rectifiesDocumentId !== previousId) {
+      throw new DeCAApiError(
+        this.providerName,
+        'La rectificación debe ser una nueva versión vinculada al documento anterior',
+      )
+    }
+    return document
   }
 
   async getDocument(id: string) {

@@ -183,6 +183,22 @@ describe('Canonical REST adapter', () => {
     expect(customFetch.mock.calls[0]?.[1]?.signal?.aborted).toBe(true)
   })
 
+  it('rejects a provider that returns the original document as its correction', async () => {
+    const document = wireDocument()
+    const customFetch = vi.fn<typeof fetch>().mockResolvedValue(Response.json(document))
+    const client = DeCAClient.forRestProvider({
+      baseUrl: 'https://rest.example',
+      token: 'test',
+      customFetch,
+    })
+    await expect(
+      client.rectifyDocument(document.documentId, { ...shipment(), reason: 'Pesaje' }),
+    ).rejects.toMatchObject({
+      code: 'API_ERROR',
+      message: expect.stringContaining('nueva versión'),
+    })
+  })
+
   it('bounds provider error bodies and cancels reading an oversized stream', async () => {
     const cancel = vi.fn()
     const stream = new ReadableStream({

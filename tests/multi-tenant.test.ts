@@ -17,7 +17,7 @@ describe('multi-tenant routing', () => {
       config: {
         environment: 'pre',
         environments: { pre: 'https://pre.example/api', pro: 'https://pro.example/api' },
-        auth: { type: 'apiKey', key: 'cat-key' },
+        auth: { type: 'apiKey', key: 'cat-key', headerName: 'Ocp-Apim-Subscription-Key' },
         contract: testPadelContract,
         customFetch: padelFetch,
       },
@@ -36,7 +36,9 @@ describe('multi-tenant routing', () => {
     ])
     expect([cat.documentId, ext.documentId]).toEqual(['cat', 'ext'])
     expect(padelFetch.mock.calls[0]?.[0]).toEqual(new URL('https://pre.example/api/fixture/issue'))
-    expect(new Headers(padelFetch.mock.calls[0]?.[1]?.headers).get('X-API-Key')).toBe('cat-key')
+    expect(
+      new Headers(padelFetch.mock.calls[0]?.[1]?.headers).get('Ocp-Apim-Subscription-Key'),
+    ).toBe('cat-key')
     expect(new Headers(restFetch.mock.calls[0]?.[1]?.headers).get('Authorization')).toBe(
       'Bearer ext-key',
     )
