@@ -1,9 +1,9 @@
-# @doscientos-es/deca
+# @doscientos/deca
 
 SDK TypeScript para emitir, rectificar, consultar y descargar documentos electrónicos de control administrativo del transporte (DeCA). Funciona en Node.js 18 o superior, en ESM y CommonJS. No necesita servidor intermedio ni lee variables de entorno.
 
 ```sh
-npm install @doscientos-es/deca
+npm install @doscientos/deca
 ```
 
 Paquete restringido en npm: tu usuario o integración de instalación necesita permiso de lectura en el ámbito `@doscientos-es`.
@@ -21,7 +21,7 @@ Paquete restringido en npm: tu usuario o integración de instalación necesita p
 ### Node.js: emitir y rectificar
 
 ```ts
-import { createDeCAClientForTenant, type CreateDeCAInput } from '@doscientos-es/deca'
+import { createDeCAClientForTenant, type CreateDeCAInput } from '@doscientos/deca'
 
 const client = createDeCAClientForTenant({ provider: 'mock' })
 const input: CreateDeCAInput = {
@@ -63,7 +63,7 @@ Los lugares usan `country: 'ES'` por defecto. Los idiomas canónicos son `ca`, `
 ### PADEL-T: conectar el contrato del entorno
 
 ```ts
-import { createDeCAClientForTenant, type PadelTContract } from '@doscientos-es/deca'
+import { createDeCAClientForTenant, type PadelTContract } from '@doscientos/deca'
 
 export function connectPadel(baseUrl: string, token: string, contract: PadelTContract) {
   return createDeCAClientForTenant({
@@ -96,7 +96,7 @@ El transporte limita las respuestas JSON a 8 MiB, los PDF a 32 MiB y los errores
 
 ```ts
 import { Inject, Injectable } from '@nestjs/common'
-import { createDeCAClientForTenant, type DeCATenantConfig } from '@doscientos-es/deca'
+import { createDeCAClientForTenant, type DeCATenantConfig } from '@doscientos/deca'
 
 @Injectable()
 export class DeCaService {
@@ -117,7 +117,7 @@ Registra `DECA_CONFIGS` con configuración del servidor. Si cacheas clientes, ha
 ### Next.js: descarga privada en un Route Handler
 
 ```ts
-import { createDeCAClientForTenant } from '@doscientos-es/deca'
+import { createDeCAClientForTenant } from '@doscientos/deca'
 import { requireDocumentAccess, readDeCAConfig } from '@/server/deca-access'
 
 export const runtime = 'nodejs'

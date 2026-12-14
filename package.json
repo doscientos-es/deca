@@ -1,5 +1,5 @@
 {
-  "name": "@doscientos-es/deca",
+  "name": "@doscientos/deca",
   "version": "0.1.0",
   "description": "SDK TypeScript multi-tenant para el documento de control del transporte por carretera.",
   "license": "UNLICENSED",
