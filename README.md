@@ -6,7 +6,7 @@ SDK TypeScript para emitir, rectificar, consultar y descargar documentos electr�
 npm install @doscientos/deca
 ```
 
-Paquete restringido en npm: tu usuario o integración de instalación necesita permiso de lectura en el ámbito `@doscientos-es`.
+El paquete se distribuye públicamente en npm. La licencia del código se mantiene sin cambios.
 
 ## Modelo y adaptadores
 
@@ -145,7 +145,7 @@ El modelo incluye domicilio del cargador, observaciones y autorización especial
 
 Usa Node.js 24 para desarrollo. `npm ci` instala el lockfile y `npm run release:check` verifica Oxlint, TypeScript, Vitest, build y contenido del paquete. CI comprueba además que los puntos de entrada funcionan en Node.js 18.
 
-La publicación empieza desactivada. Un mantenedor debe crear el paquete restringido en la organización npm y asociar el [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) a `doscientos-es/deca`, workflow `ci-publish.yml`, entorno `npm-production`, con permiso para publicar. Si aún no existe el paquete, realiza primero la publicación inicial restringida con una cuenta autorizada y etiqueta ese commit con la versión inicial mientras la automatización sigue desactivada. Configura el entorno de GitHub para permitir `main` y etiquetas `v*`, y activa la variable de repositorio `NPM_RELEASE=enabled` solo al terminar. No guardes un token npm en GitHub.
+La publicación empieza desactivada. Un mantenedor debe crear el paquete público en la organización npm y asociar el [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) a `doscientos-es/deca`, workflow `ci-publish.yml`, entorno `npm-production`, con permiso para publicar. Si aún no existe el paquete, realiza primero la publicación inicial pública con una cuenta autorizada y etiqueta ese commit con la versión inicial mientras la automatización sigue desactivada. Configura el entorno de GitHub para permitir `main` y etiquetas `v*`, y activa la variable de repositorio `NPM_RELEASE=enabled` solo al terminar. No guardes un token npm en GitHub.
 
 Cada push a `main` aplica la política de `doscientos-es/actions/npm-auto-release`: sube un parche si no cambiaste la versión o conserva un incremento deliberado. Para minor/major usa `npm version minor --no-git-tag-version` o `npm version major --no-git-tag-version` y versiona manifiesto y lockfile. El bot debe poder enviar el commit de versión y su etiqueta en una operación atómica. Una etiqueta manual `vX.Y.Z` debe apuntar a un commit de `main` cuyo manifiesto indique esa versión. Si npm falla después de crear la etiqueta, reejecuta el job de publicación o lanza el workflow desde esa etiqueta; no cambies la etiqueta ni vuelvas a publicar una versión ya registrada. Las notas de release se generan desde Conventional Commits con `@doscientos/changelog`.
 
