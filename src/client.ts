@@ -66,7 +66,7 @@ export class DeCAClient implements DeCAAdapter {
     )
   }
 
-  #parse<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, value: unknown): T {
+  #parse<T>(schema: z.ZodType<T, unknown>, value: unknown): T {
     const result = schema.safeParse(value)
     if (!result.success) throw new DeCAValidationError(this.providerName, result.error)
     return result.data
