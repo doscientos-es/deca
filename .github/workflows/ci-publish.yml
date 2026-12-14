@@ -1,0 +1,138 @@
+name: CI and npm release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-{0}', github.ref) || 'deca-npm-release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run release:check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18.20.8
+      - name: Smoke test installed entrypoints on Node.js 18
+        run: |
+          node --input-type=module -e "import { DeCAClient } from '@doscientos-es/deca'; await DeCAClient.forMock().listDocuments()"
+          node -e "require('@doscientos-es/deca').DeCAClient.forMock().listDocuments()"
+
+  version:
+    if: vars.NPM_RELEASE == 'enabled' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: doscientos-es/actions
+          ref: fa2089112a5956cdcd6b234c79fca57a2d7c0783
+          path: .release-tools
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Apply shared patch version policy and push the immutable release tag
+        id: version
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          current="$(node -p 'require("./package.json").version')"
+          previous=""
+          if git cat-file -e "$PREVIOUS_SHA:package.json" 2>/dev/null; then
+            previous="$(git show "$PREVIOUS_SHA:package.json" | node -p 'JSON.parse(require("node:fs").readFileSync(0,"utf8")).version')"
+          fi
+          decision="$(node .release-tools/npm-auto-release/scripts/release-decision.mjs "$previous" "$current")"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ "$decision" = 'bump_patch=true' ]; then
+            npm version patch --no-git-tag-version --ignore-scripts
+          fi
+          version="$(node -p 'require("./package.json").version')"
+          test "$(node -p 'require("./package-lock.json").version')" = "$version"
+          tag="v$version"
+          if git show-ref --quiet --verify "refs/tags/$tag"; then
+            echo "Tag $tag already exists; retry publication from that tag if needed."
+            exit 1
+          fi
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): $tag [skip ci]"
+          fi
+          git tag --annotate "$tag" --message "$tag"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag:refs/tags/$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  publish:
+    if: >-
+      ${{ !cancelled() && vars.NPM_RELEASE == 'enabled' && needs.ci.result == 'success' &&
+          (needs.version.result == 'success' ||
+           (needs.version.result == 'skipped' && startsWith(github.ref, 'refs/tags/v'))) }}
+    needs: [ci, version]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm-production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - name: Verify exact release tag belongs to main
+        env:
+          TAG: ${{ needs.version.outputs.tag || github.ref_name }}
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          test "$TAG" = "v$version"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$(git rev-parse HEAD)"
+          git merge-base --is-ancestor HEAD origin/main
+      - run: npm ci
+      - run: npm run release:check
+      - name: Generate changelog from Conventional Commits
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          npm exec --offline -- changelog generate "$RUNNER_TEMP/release/changelog.json" --md "$RUNNER_TEMP/release/CHANGELOG.md" --release "$(node -p 'require("./package.json").version')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-release-notes
+          path: ${{ runner.temp }}/release/
+      - name: Publish with npm Trusted Publishing (OIDC)
+        run: |
+          npm install --global npm@11.25.0 --ignore-scripts
+          npm publish
