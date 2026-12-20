@@ -6,7 +6,7 @@ SDK TypeScript para emitir, rectificar, consultar y descargar documentos electr�
 npm install @doscientos/deca
 ```
 
-El paquete se distribuye públicamente en npm. La licencia del código se mantiene sin cambios.
+El paquete se distribuye públicamente en npm. Su uso requiere autorización (véase [Licencia](#licencia)).
 
 ## Modelo y adaptadores
 
@@ -149,4 +149,7 @@ La publicación empieza desactivada. Un mantenedor debe crear el paquete públic
 
 Cada push a `main` aplica la política de `doscientos-es/actions/npm-auto-release`: sube un parche si no cambiaste la versión o conserva un incremento deliberado. Para minor/major usa `npm version minor --no-git-tag-version` o `npm version major --no-git-tag-version` y versiona manifiesto y lockfile. El bot debe poder enviar el commit de versión y su etiqueta en una operación atómica. Una etiqueta manual `vX.Y.Z` debe apuntar a un commit de `main` cuyo manifiesto indique esa versión. Si npm falla después de crear la etiqueta, reejecuta el job de publicación o lanza el workflow desde esa etiqueta; no cambies la etiqueta ni vuelvas a publicar una versión ya registrada. Las notas de release se generan desde Conventional Commits con `@doscientos/changelog`.
 
-El repositorio es público en GitHub, pero el código conserva la [licencia propietaria](LICENSE). La visibilidad del repositorio no cambia el acceso restringido del paquete en npm.
+## Licencia
+
+[Software propietario](./LICENSE). Que el código sea público no concede permiso
+para usarlo. Solicita autorización previa por escrito a [dev@doscientos.es](mailto:dev@doscientos.es).

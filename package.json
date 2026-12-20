@@ -2,20 +2,18 @@
   "name": "@doscientos/deca",
   "version": "0.1.0",
   "description": "SDK TypeScript multi-tenant para el documento de control del transporte por carretera.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/doscientos-es/deca.git"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=18"
   },
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -31,7 +29,6 @@
       }
     }
   },
-  "sideEffects": false,
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
@@ -56,5 +53,8 @@
     "tsup": "^8.5.1",
     "typescript": "~5.9.3",
     "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
