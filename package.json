@@ -34,8 +34,8 @@
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {
-    "build": "tsup",
-    "lint": "oxlint --deny-warnings src tests tsup.config.ts",
+    "build": "tsdown",
+    "lint": "oxlint --deny-warnings src tests tsdown.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "quality": "npm run lint && npm run typecheck && npm test && npm run build",
@@ -50,7 +50,7 @@
     "@types/node": "^22.18.0",
     "oxlint": "^1.81.0",
     "oxlint-tsgolint": "^7.0.2001",
-    "tsup": "^8.5.1",
+    "tsdown": "0.23.13",
     "typescript": "~5.9.3",
     "vitest": "^4.1.12"
   },
